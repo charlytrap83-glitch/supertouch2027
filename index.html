@@ -405,7 +405,7 @@ h1,h2,h3,h4,th,button,.btn,.badge,.nv,.cnt,.sur,.go,.blc .tt,.ficheclub .ent .nm
       <div class="admtabs" id="adm-sel"></div>
     </div>
     <div class="sous" id="og-jrn"></div>
-    <div class="sous" id="og-dep"></div>
+    <div class="sous" id="og-admdep"></div>
     <div class="sous" id="og-bo"><div id="bo"></div></div>
   </section>
 </div>
@@ -422,7 +422,7 @@ h1,h2,h3,h4,th,button,.btn,.badge,.nv,.cnt,.sur,.go,.blc .tt,.ficheclub .ent .nm
 </div>
 <script>
 "use strict";
-var VERSION="2026-12-03T14:40";
+var VERSION="2026-12-03T15:40";
 
 /* ===== Bibliothèque de logos (base de références, back office) ===== */
 var BIBLIOTHEQUE=[
@@ -709,6 +709,7 @@ var BNOTES=[
 
 /* ===== Journal général (le plus récent en premier) ===== */
 var JOURNAL=[
+{d:"3 déc. 15h40",t:"SYS",n:96,txt:"Correction de l'accès direct à l'onglet « Dépôts des clubs » : le lien avec #dep restait sur le tableau de bord et la vue par tuiles était remplacée par l'ancienne vue. Corrigé : le lien ouvre directement l'onglet avec les tuiles des clubs ; le détail des dépôts reste dans l'Espace administrateur."},
 {d:"3 déc. 15h35",t:"SYS",n:95,txt:"Onglet « Dépôts des clubs » ajouté au CRM à la demande de Charles : chaque club ayant déposé ses pièces apparaît en tuile avec son logo, le nombre de pièces reçues et la date du dernier dépôt, avec un bouton vers le dossier du club sur le Drive. L'onglet est aussi accessible directement depuis l'espace collaboratif par la carte « Suivi des dépôts reçus » (même code d'accès LNT que le CRM). Le détail complet des dépôts reste dans l'Espace administrateur."},
 {d:"3 déc. 15h10",t:"SYS",n:94,txt:"Adresse de la page publique de dépôt des clubs raccourcie à la demande de Charles : l'adresse github.io/lnt/depot-clubs.html devient github.io/lnt/depot.html. L'ancienne adresse redirige automatiquement vers la nouvelle, le lien de la carte de l'espace collaboratif est mis à jour et le lien affiché ici même est raccourci d'autant."},
 {d:"3 déc. 14h55",t:"SYS",n:93,txt:"Logos des deux espaces ajoutés à la demande de Charles sur les liens du CRM : le lien « Espace collaboratif LNT » du bandeau affiche désormais le logo Touch France, et l'espace de dépôt des clubs (tuile du tableau de bord et lien à communiquer aux clubs) affiche le logo Super Touch, sans duplication d'images : les logos proviennent de la bibliothèque existante du fichier. Le miroir GitHub du CRM, resté en retard de version après les mises à jour de la journée, a été repoussé à la version complète du jour et vérifié en ligne à l'adresse de diffusion."},
@@ -1053,7 +1054,7 @@ function admSel(){
 }
 function admMontrer(){
  var a=document.getElementById("og-jrn");if(a){a.classList.remove("actif");if(ADM_SUB==="jrn")a.classList.add("actif")}
- var d=document.getElementById("og-dep");if(d){d.classList.remove("actif");if(ADM_SUB==="dep")d.classList.add("actif")}
+ var d=document.getElementById("og-admdep");if(d){d.classList.remove("actif");if(ADM_SUB==="dep")d.classList.add("actif")}
  var b=document.getElementById("og-bo");if(b){b.classList.remove("actif");if(ADM_SUB==="bo")b.classList.add("actif")}
  admSel();
 }
@@ -2186,8 +2187,8 @@ function init(){
  var p=document.getElementById("og-part");if(p)p.innerHTML=rendPart();
  var jr=document.getElementById("og-jrn");if(jr)jr.innerHTML=rendJrn();
  var dp=document.getElementById("og-dep");if(dp)dp.innerHTML=rendDepotsTuiles();
- try{var mhm="";if(typeof location!=="undefined"&&location.hash)mhm=location.hash.replace(/^#/,"");if(mhm&&ONGLETS.filter(function(o){return o[0]===mhm;}).length)montrer(mhm);}catch(e){}
- var dp2=document.getElementById("og-dep");if(dp2)dp2.innerHTML=rendDepots();
+ var mhm="";try{if(typeof location!=="undefined"&&location.hash)mhm=location.hash.replace(/^#/,"");}catch(e){}
+ var dp2=document.getElementById("og-admdep");if(dp2)dp2.innerHTML=rendDepots();
  var ar=document.getElementById("og-arc");if(ar)ar.innerHTML=rendArc();
  rendJrnListe();
  attacher();
@@ -2198,7 +2199,7 @@ function init(){
  var pp=document.getElementById("popup");
  if(pp)pp.onclick=function(e){if(e.target===pp)fermerPopup()};
  mcAuto();
- montrer("dash");
+ if(mhm&&ONGLETS.filter(function(o){return o[0]===mhm;}).length)montrer(mhm);else montrer("dash");
 }
 if(typeof document!=="undefined"&&document.readyState!=="loading")init();
 else if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",init);
