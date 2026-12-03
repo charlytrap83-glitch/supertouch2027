@@ -396,6 +396,7 @@ h1,h2,h3,h4,th,button,.btn,.badge,.nv,.cnt,.sur,.go,.blc .tt,.ficheclub .ent .nm
   <section class="onglet" id="og-dash"></section>
   <section class="onglet" id="og-org"></section>
   <section class="onglet" id="og-part"></section>
+  <section class="onglet" id="og-dep"></section>
   <section class="onglet" id="og-arc"></section>
   <section class="onglet" id="og-adm">
     <div class="carte adm">
@@ -421,7 +422,7 @@ h1,h2,h3,h4,th,button,.btn,.badge,.nv,.cnt,.sur,.go,.blc .tt,.ficheclub .ent .nm
 </div>
 <script>
 "use strict";
-var VERSION="2026-12-03T14:15";
+var VERSION="2026-12-03T14:40";
 
 /* ===== Bibliothèque de logos (base de références, back office) ===== */
 var BIBLIOTHEQUE=[
@@ -708,6 +709,7 @@ var BNOTES=[
 
 /* ===== Journal général (le plus récent en premier) ===== */
 var JOURNAL=[
+{d:"3 déc. 15h35",t:"SYS",n:95,txt:"Onglet « Dépôts des clubs » ajouté au CRM à la demande de Charles : chaque club ayant déposé ses pièces apparaît en tuile avec son logo, le nombre de pièces reçues et la date du dernier dépôt, avec un bouton vers le dossier du club sur le Drive. L'onglet est aussi accessible directement depuis l'espace collaboratif par la carte « Suivi des dépôts reçus » (même code d'accès LNT que le CRM). Le détail complet des dépôts reste dans l'Espace administrateur."},
 {d:"3 déc. 15h10",t:"SYS",n:94,txt:"Adresse de la page publique de dépôt des clubs raccourcie à la demande de Charles : l'adresse github.io/lnt/depot-clubs.html devient github.io/lnt/depot.html. L'ancienne adresse redirige automatiquement vers la nouvelle, le lien de la carte de l'espace collaboratif est mis à jour et le lien affiché ici même est raccourci d'autant."},
 {d:"3 déc. 14h55",t:"SYS",n:93,txt:"Logos des deux espaces ajoutés à la demande de Charles sur les liens du CRM : le lien « Espace collaboratif LNT » du bandeau affiche désormais le logo Touch France, et l'espace de dépôt des clubs (tuile du tableau de bord et lien à communiquer aux clubs) affiche le logo Super Touch, sans duplication d'images : les logos proviennent de la bibliothèque existante du fichier. Le miroir GitHub du CRM, resté en retard de version après les mises à jour de la journée, a été repoussé à la version complète du jour et vérifié en ligne à l'adresse de diffusion."},
 {d:"3 déc. 14h45",t:"SYS",n:92,txt:"Bouton d'accès à l'espace de dépôt des clubs ajouté à la demande de Charles, qui ne trouvait pas l'entrée de la page publique : le tableau de bord du CRM affiche désormais une tuile \"Espace de dépôt des clubs\" avec le bouton \"Ouvrir la page de dépôt\" (la carte de suivi des dépôts reste dans l'Espace administrateur), et l'onglet Super Touch 2027 de l'espace collaboratif LNT affiche une carte \"Dépôt des clubs\" avec le même bouton. CRM intégralement reconstruit et republié à cette occasion : toutes les dernières candidatures (Milly Touch Val's, Hurricanes Paris-Châtillon, ASUL Touch Rugby, USAR Touch), les échanges en cours (relance des présidents, demande de Charline Montagnat sur les frais d'inscription, relance de l'ASUL) et les mails tracés y figurent, la version affichée en en-tête est rafraîchie."},
@@ -1017,7 +1019,7 @@ ARCH.documents=[
 ];
 /* ===== Moteur de rendu ===== */
 var PFX="crmst27v2_";
-var ONGLETS=[["dash","Tableau de bord","Accueil"],["org","Organisation des week-ends","Week-ends"],["part","Candidatures équipes","Équipes"],["arc","Archives","Archives"],["adm","Espace administrateur","Admin"]];
+var ONGLETS=[["dash","Tableau de bord","Accueil"],["org","Organisation des week-ends","Week-ends"],["part","Candidatures équipes","Équipes"],["dep","Dépôts des clubs","Dépôts"],["arc","Archives","Archives"],["adm","Espace administrateur","Admin"]];
 /* ===== Espace administrateur (journal + back office, acces limite a terme) ===== */
 var ADMIN_PIN="ST2027"; /* code demandé pour l'onglet administrateur et le mode modification */
 var ADM_SUB="jrn";
@@ -1303,6 +1305,23 @@ function rendDepots(){
   h+='</div>';
   if(d.vu)h+='<div class="muted" style="margin-top:6px">Relev\u00e9 : '+esc(d.vu)+'</div>';
   h+='</div></div>';
+ });
+ return h;
+}
+function rendDepotsTuiles(){
+ var h='<div class="carte"><div class="blc"><div class="tt">D\u00e9p\u00f4ts re\u00e7us des clubs</div>';
+ h+='<div style="font-size:13.5px;margin-bottom:8px">Chaque club ayant d\u00e9pos\u00e9 ses pi\u00e8ces appara\u00eet ici en tuile : logo du club, nombre de pi\u00e8ces re\u00e7ues et date du dernier d\u00e9p\u00f4t, avec un bouton vers le dossier du club sur le Drive. Les tuiles apparaissent automatiquement d\u00e8s la r\u00e9ception d\u2019un d\u00e9p\u00f4t, le d\u00e9tail complet reste dans l\u2019Espace administrateur.</div>';
+ if(DEPOTS_INFO&&DEPOTS_INFO.racine){h+=dossierLien({id:DEPOTS_INFO.racine.id,nom:DEPOTS_INFO.racine.nom});}
+ h+='</div>';
+ if(!DEPOTS.length){h+='<div class="note">Aucun d\u00e9p\u00f4t pour l\u2019instant. D\u00e8s qu\u2019un club d\u00e9pose ses pi\u00e8ces sur la page publique, sa tuile appara\u00eet ici.</div>';return h;}
+ var clubs=[],idx={};
+ DEPOTS.forEach(function(d){var k=(d.club||"").trim();if(!idx[k]){idx[k]={club:d.club,dossierId:d.dossierId,fichiers:[],vu:d.vu};clubs.push(k);}idx[k].fichiers=idx[k].fichiers.concat(d.fichiers||[]);if(d.vu)idx[k].vu=d.vu;});
+ clubs.forEach(function(k){
+  var c=idx[k],nb=c.fichiers.length,dern="";
+  c.fichiers.forEach(function(f){if(f.date&&f.date>dern)dern=f.date;});
+  var pp=PART.filter(function(x){return (x.club||"").toLowerCase()===c.club.toLowerCase();})[0];
+  var lg=pp&&pp.logoId?BIBLIOTHEQUE.filter(function(x){return x.id===pp.logoId;})[0]:null;
+  h+='<div class="regl"><span class="rico">'+(lg?'<img src="'+lg.logo+'" alt="'+esc(c.club)+'" style="width:26px;height:26px;border-radius:6px">':'')+'</span><span class="rtx"><b>'+esc(c.club)+'</b><span>'+nb+' pi\u00e8ce'+(nb>1?'s':'')+(dern?' - dernier d\u00e9p\u00f4t le '+esc(dern):'')+'</span><span style="font-size:13px">'+c.fichiers.map(function(f){return esc(f.nom);}).join(' - ')+'</span></span><span class="rac">'+(c.dossierId?'<a class="btn b-sec" href="'+dlien(c.dossierId)+'" target="_blank" rel="noopener" title="Ouvrir le dossier du club sur le Drive">Dossier</a>':'')+'</span></div>';
  });
  return h;
 }
@@ -2166,6 +2185,8 @@ function init(){
  var org=document.getElementById("og-org");if(org)org.innerHTML=rendOrg();
  var p=document.getElementById("og-part");if(p)p.innerHTML=rendPart();
  var jr=document.getElementById("og-jrn");if(jr)jr.innerHTML=rendJrn();
+ var dp=document.getElementById("og-dep");if(dp)dp.innerHTML=rendDepotsTuiles();
+ try{var mhm="";if(typeof location!=="undefined"&&location.hash)mhm=location.hash.replace(/^#/,"");if(mhm&&ONGLETS.filter(function(o){return o[0]===mhm;}).length)montrer(mhm);}catch(e){}
  var dp2=document.getElementById("og-dep");if(dp2)dp2.innerHTML=rendDepots();
  var ar=document.getElementById("og-arc");if(ar)ar.innerHTML=rendArc();
  rendJrnListe();
