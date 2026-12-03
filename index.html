@@ -422,7 +422,7 @@ h1,h2,h3,h4,th,button,.btn,.badge,.nv,.cnt,.sur,.go,.blc .tt,.ficheclub .ent .nm
 </div>
 <script>
 "use strict";
-var VERSION="2026-12-03T15:40";
+var VERSION="2026-12-03T17:00";
 
 /* ===== Bibliothèque de logos (base de références, back office) ===== */
 var BIBLIOTHEQUE=[
@@ -709,6 +709,7 @@ var BNOTES=[
 
 /* ===== Journal général (le plus récent en premier) ===== */
 var JOURNAL=[
+{d:"3 déc. 17h00",t:"SYS",n:97,txt:"Espace administrateur allégé à la demande de Charles : le journal du championnat n'affiche plus que les 25 dernières entrées (bouton « Afficher l'historique complet »), le back office n'affiche plus que les 20 derniers messages (bouton pour tout afficher), et le sous-onglet « Dépôts des clubs » est masqué au profit de l'onglet dédié. Aucune donnée supprimée, tout reste accessible."},
 {d:"3 déc. 15h40",t:"SYS",n:96,txt:"Correction de l'accès direct à l'onglet « Dépôts des clubs » : le lien avec #dep restait sur le tableau de bord et la vue par tuiles était remplacée par l'ancienne vue. Corrigé : le lien ouvre directement l'onglet avec les tuiles des clubs ; le détail des dépôts reste dans l'Espace administrateur."},
 {d:"3 déc. 15h35",t:"SYS",n:95,txt:"Onglet « Dépôts des clubs » ajouté au CRM à la demande de Charles : chaque club ayant déposé ses pièces apparaît en tuile avec son logo, le nombre de pièces reçues et la date du dernier dépôt, avec un bouton vers le dossier du club sur le Drive. L'onglet est aussi accessible directement depuis l'espace collaboratif par la carte « Suivi des dépôts reçus » (même code d'accès LNT que le CRM). Le détail complet des dépôts reste dans l'Espace administrateur."},
 {d:"3 déc. 15h10",t:"SYS",n:94,txt:"Adresse de la page publique de dépôt des clubs raccourcie à la demande de Charles : l'adresse github.io/lnt/depot-clubs.html devient github.io/lnt/depot.html. L'ancienne adresse redirige automatiquement vers la nouvelle, le lien de la carte de l'espace collaboratif est mis à jour et le lien affiché ici même est raccourci d'autant."},
@@ -1024,6 +1025,7 @@ var ONGLETS=[["dash","Tableau de bord","Accueil"],["org","Organisation des week-
 /* ===== Espace administrateur (journal + back office, acces limite a terme) ===== */
 var ADMIN_PIN="ST2027"; /* code demandé pour l'onglet administrateur et le mode modification */
 var ADM_SUB="jrn";
+var JRN_TOUT=false,BO_TOUT=false;
 var LOGO_ST=(BIBLIOTHEQUE.filter(function(x){return x.id==="st"})[0]||{}).logo||"";
 var LOGO_TF=(BIBLIOTHEQUE.filter(function(x){return x.id==="tf"})[0]||{}).logo||"";
 function admAcces(){
@@ -1044,7 +1046,7 @@ function admSel(){
  var nb=0;
  (BACKOFFICE?(BACKOFFICE.msgs||[]):[]).forEach(function(m){if(m.id>boVu())nb++});
  el.innerHTML="";
- [["jrn","Journal & alertes"],["dep","Dépôts des clubs"],["bo","Back office"+(nb?" ("+nb+" nouveau"+(nb>1?"x":"")+")":"")]].forEach(function(x){
+ [["jrn","Journal & alertes"],["bo","Back office"+(nb?" ("+nb+" nouveau"+(nb>1?"x":"")+")":"")]].forEach(function(x){
   var b=document.createElement("button");
   b.textContent=x[1];
   if(ADM_SUB===x[0])b.className="actif";
@@ -1372,18 +1374,23 @@ function boListeHtml(){
  var vu=boVu(),h="";
  var ms=(BACKOFFICE&&BACKOFFICE.msgs)?BACKOFFICE.msgs.slice().sort(function(a,b){return b.id-a.id}):[];
  if(!ms.length)return '<div class="note">Aucun message du back office pour le moment.</div>';
- ms.forEach(function(m){
+ var mon=BO_TOUT?ms:ms.slice(0,20);
+ mon.forEach(function(m){
   var nv=m.id>vu?' <span class="nv">NOUVEAU</span>':"";
   h+='<div class="l"><span class="d">'+esc(m.d)+nv+'</span><span>'+esc(m.x)+'</span></div>';
  });
+ if(ms.length>mon.length)h+='<div class="l" style="justify-content:center"><button class="btn b-sec" onclick="boTout()">Afficher les '+(ms.length-mon.length)+' messages plus anciens</button></div>';
+ else if(BO_TOUT&&ms.length>20)h+='<div class="l" style="justify-content:center"><button class="btn b-sec" onclick="boReplier()">Replier aux 20 derniers messages</button></div>';
  return h;
 }
+function boTout(){BO_TOUT=true;boRendu()}
+function boReplier(){BO_TOUT=false;boRendu()}
 function boRendu(){
  var el=document.getElementById("bo");
  if(!el)return;
  var ta0=document.getElementById("botxt");
  var bro=ta0?String(ta0.value||""):"";
- var sig=(BACKOFFICE?((BACKOFFICE.maj||"")+"|"+(BACKOFFICE.msgs||[]).map(function(m){return m.id}).join(",")+"|"+(BACKOFFICE.menage||"")):"0")+"|"+boVu()+"|"+boQueue().map(function(m){return m.id}).join(",");
+ var sig=(BACKOFFICE?((BACKOFFICE.maj||"")+"|"+(BACKOFFICE.msgs||[]).map(function(m){return m.id}).join(",")+"|"+(BACKOFFICE.menage||"")):"0")+"|"+boVu()+"|"+(BO_TOUT?"1":"0")+"|"+boQueue().map(function(m){return m.id}).join(",");
  if(el.getAttribute("data-sig")===sig)return;
  var h='<div class="carte"><h3>Messages du back office</h3>';
  if(!BACKOFFICE){
@@ -1466,23 +1473,30 @@ function rendJrnListe(){
    var b=document.createElement("button");
    b.textContent=k==="TOUT"?"Tout":(k==="ORG"?"Organisation":k==="PART"?"Candidatures":"Suivi CRM");
    if(FILTRE===k)b.className="actif";
-   b.onclick=function(){FILTRE=k;rendJrnListe()};
+   b.onclick=function(){FILTRE=k;JRN_TOUT=false;rendJrnListe()};
    f.appendChild(b);
   });
  }
  var l=document.getElementById("ljrn");if(!l)return;
  var h="";
- JOURNAL.forEach(function(j,i){
-  if(FILTRE!=="TOUT"&&j.t!==FILTRE)return;
+ var aff=[];
+ JOURNAL.forEach(function(j,i){if(FILTRE==="TOUT"||j.t===FILTRE)aff.push([j,i])});
+ var mon=JRN_TOUT?aff:aff.slice(0,25);
+ mon.forEach(function(p0){
+  var j=p0[0],i=p0[1];
   var cls=j.t==="ORG"?"b-bleu":j.t==="PART"?"b-vert":"b-gris";
   h+='<div class="l"><span class="d">'+esc(j.d)+(j.n?' <span class="nv">NOUVEAU</span>':'')+'</span><span><span class="badge '+cls+'">'+j.t+'</span> '+edSpan("jrn:"+j.d+".txt",j.txt,"Journal : "+j.d);
   h+=' <a href="javascript:void(0)" onclick="comToggle('+i+',this)">Commenter</a></span></div>';
   var c=localStorage.getItem(PFX+"c"+i)||"";
   h+='<div class="l com" id="com'+i+'" style="display:none"><span class="d"></span><span style="flex:1"><textarea placeholder="Note interne, non partagée" oninput="comSave('+i+',this.value)">'+esc(c)+'</textarea></span></div>';
  });
+ if(aff.length>mon.length)h+='<div class="l" style="justify-content:center"><button class="btn b-sec" onclick="jrnTout()">Afficher les '+(aff.length-mon.length)+' entrées plus anciennes</button></div>';
+ else if(JRN_TOUT&&aff.length>25)h+='<div class="l" style="justify-content:center"><button class="btn b-sec" onclick="jrnReplier()">Replier aux 25 dernières entrées</button></div>';
  l.innerHTML=h;
  if(EDITON)edRefresh();
 }
+function jrnTout(){JRN_TOUT=true;rendJrnListe()}
+function jrnReplier(){JRN_TOUT=false;rendJrnListe()}
 function comToggle(i,a){
  var d=document.getElementById("com"+i);
  if(!d)return;
