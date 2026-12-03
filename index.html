@@ -421,7 +421,7 @@ h1,h2,h3,h4,th,button,.btn,.badge,.nv,.cnt,.sur,.go,.blc .tt,.ficheclub .ent .nm
 </div>
 <script>
 "use strict";
-var VERSION="2026-12-03T14:05";
+var VERSION="2026-12-03T14:15";
 
 /* ===== Bibliothèque de logos (base de références, back office) ===== */
 var BIBLIOTHEQUE=[
@@ -651,7 +651,7 @@ action:"Réponse adaptée à préparer (confirmation des inscriptions des quatre
 
 /* ===== Mails de candidature reçus (boîte supertouch@touchfrance.fr, le plus récent en premier) ===== */
 /* ===== Depots des clubs (page publique Depot des clubs, arbre Depots clubs ST 2027 du Drive). Alimente par la veille : a chaque nouveau depot, entree ci-dessous + entree JOURNAL + alerte. Format : {club, dossierId, fichiers:[{nom,type,taille,date}], vu} ===== */
-var DEPOTS_INFO={racine:{id:"1RR745M4VVwQ6OUueN-GW3yZSG78yb8cG",nom:"Depots clubs ST 2027"},page:"https://charlytrap83-glitch.github.io/lnt/depot-clubs.html"};
+var DEPOTS_INFO={racine:{id:"1RR745M4VVwQ6OUueN-GW3yZSG78yb8cG",nom:"Depots clubs ST 2027"},page:"https://charlytrap83-glitch.github.io/lnt/depot.html"};
 var DEPOTS=[];
 
 var MAILCAND=[
@@ -708,6 +708,7 @@ var BNOTES=[
 
 /* ===== Journal général (le plus récent en premier) ===== */
 var JOURNAL=[
+{d:"3 déc. 15h10",t:"SYS",n:94,txt:"Adresse de la page publique de dépôt des clubs raccourcie à la demande de Charles : l'adresse github.io/lnt/depot-clubs.html devient github.io/lnt/depot.html. L'ancienne adresse redirige automatiquement vers la nouvelle, le lien de la carte de l'espace collaboratif est mis à jour et le lien affiché ici même est raccourci d'autant."},
 {d:"3 déc. 14h55",t:"SYS",n:93,txt:"Logos des deux espaces ajoutés à la demande de Charles sur les liens du CRM : le lien « Espace collaboratif LNT » du bandeau affiche désormais le logo Touch France, et l'espace de dépôt des clubs (tuile du tableau de bord et lien à communiquer aux clubs) affiche le logo Super Touch, sans duplication d'images : les logos proviennent de la bibliothèque existante du fichier. Le miroir GitHub du CRM, resté en retard de version après les mises à jour de la journée, a été repoussé à la version complète du jour et vérifié en ligne à l'adresse de diffusion."},
 {d:"3 déc. 14h45",t:"SYS",n:92,txt:"Bouton d'accès à l'espace de dépôt des clubs ajouté à la demande de Charles, qui ne trouvait pas l'entrée de la page publique : le tableau de bord du CRM affiche désormais une tuile \"Espace de dépôt des clubs\" avec le bouton \"Ouvrir la page de dépôt\" (la carte de suivi des dépôts reste dans l'Espace administrateur), et l'onglet Super Touch 2027 de l'espace collaboratif LNT affiche une carte \"Dépôt des clubs\" avec le même bouton. CRM intégralement reconstruit et republié à cette occasion : toutes les dernières candidatures (Milly Touch Val's, Hurricanes Paris-Châtillon, ASUL Touch Rugby, USAR Touch), les échanges en cours (relance des présidents, demande de Charline Montagnat sur les frais d'inscription, relance de l'ASUL) et les mails tracés y figurent, la version affichée en en-tête est rafraîchie."},
 {d:"3 déc. 14h05",t:"SYS",n:91,txt:"Espace de dépôt des clubs mis en place à la demande de Charles : page publique de dépôt (charte de l'espace collaboratif LNT, 86 clubs officiels de l'index, choix du type de document, glisser-déposer jusqu'à 25 Mo, repli automatique), entièrement distincte des onglets de la direction. Les clubs ne voient et ne déposent que dans le dossier de leur club, sous la racine Depots clubs ST 2027 du Drive de l'espace : aucun lien Drive ne leur est communiqué, tout passe par le module. Consultation depuis le CRM : sous-onglet Dépôts des clubs de l'Espace administrateur et compte des fichiers sur chaque candidature. Le lien à communiquer aux clubs sera ajouté aux brouillons en attente (ASUL, Milly, Hurricanes) et au courrier type. Veille sur les dépôts en préparation."},
